@@ -1,24 +1,30 @@
 import React, { useEffect, useState } from 'react';
-import ComparisonSlider from './ComparisonSlider';
-import { Download, RefreshCw, Cpu, Award, Zap } from 'lucide-react';
+import { Download, RefreshCw, Maximize, ChevronDown, ChevronUp, Loader } from 'lucide-react';
 
-const ResultCard = ({ originalUrl, resultUrl, count, loading, processingTime, responseFormat, onReset }) => {
+const ResultCard = ({
+  originalUrl,
+  resultUrl,
+  count,
+  loading,
+  processingTime,
+  responseFormat,
+  onReset,
+  pipes,
+  imageAnalysis,
+  onOpenLightbox,
+}) => {
   const [animatedCount, setAnimatedCount] = useState(0);
+  const [showPipeDetails, setShowPipeDetails] = useState(false);
+  const [showAnalysis, setShowAnalysis] = useState(false);
 
-  // Smooth count-up animation when count changes
+  // Count-up animation
   useEffect(() => {
-    if (loading) {
-      setAnimatedCount(0);
-      return;
-    }
-    
+    if (loading) { setAnimatedCount(0); return; }
     let start = 0;
     const end = parseInt(count, 10) || 0;
     if (end === 0) return;
-    
-    const duration = 1000; // 1 second
-    const increment = end / (duration / 16); // ~60fps
-    
+    const duration = 800;
+    const increment = end / (duration / 16);
     const timer = setInterval(() => {
       start += increment;
       if (start >= end) {
@@ -28,149 +34,284 @@ const ResultCard = ({ originalUrl, resultUrl, count, loading, processingTime, re
         setAnimatedCount(Math.floor(start));
       }
     }, 16);
-
     return () => clearInterval(timer);
   }, [count, loading]);
 
   const handleDownload = () => {
     if (!resultUrl) return;
-    
-    // Create download link
     const link = document.createElement('a');
-    
     if (responseFormat === 'base64') {
       link.href = `data:image/jpeg;base64,${resultUrl}`;
       link.download = `pixel_pipers_count_${count}.jpg`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
     } else {
-      // For URL from Cloudinary, open in new tab or attempt download
       link.href = resultUrl;
       link.target = '_blank';
       link.download = 'pixel_pipers_result.jpg';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
     }
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
+  const getConfidenceBadge = (conf) => {
+    if (conf >= 0.8) return 'badge-green';
+    if (conf >= 0.5) return 'badge-yellow';
+    return 'badge-red';
+  };
+
+  const getQualityBadge = (level) => {
+    if (level === 'good' || level === 'normal') return 'badge-green';
+    if (level === 'high') return 'badge-yellow';
+    return 'badge-red';
+  };
+
+  const resultImageSrc = resultUrl
+    ? (responseFormat === 'base64' ? `data:image/jpeg;base64,${resultUrl}` : resultUrl)
+    : null;
+
   return (
-    <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', minHeight: '400px', justifyContent: loading ? 'center' : 'space-between' }}>
+    <div className="card" style={{
+      padding: '20px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '16px',
+      minHeight: '280px',
+      justifyContent: loading ? 'center' : 'flex-start',
+    }}>
       
       {loading ? (
-        /* Custom AI Scanner Loader */
+        /* Loading State */
         <div style={{
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '24px',
-          padding: '48px 0'
+          gap: '16px',
+          padding: '48px 0',
         }}>
-          <div style={{ position: 'relative', width: '80px', height: '80px' }}>
-            <div className="animate-spin-slow" style={{
-              position: 'absolute',
-              width: '100%',
-              height: '100%',
-              border: '3px solid transparent',
-              borderTopColor: 'var(--accent-primary)',
-              borderBottomColor: 'var(--accent-secondary)',
-              borderRadius: '50%'
-            }} />
-            <div style={{
-              position: 'absolute',
-              top: '10px',
-              left: '10px',
-              right: '10px',
-              bottom: '10px',
-              border: '2px solid rgba(255,255,255,0.05)',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <Cpu size={24} className="animate-pulse-glow" color="var(--accent-secondary)" style={{ borderRadius: '50%' }} />
-            </div>
-          </div>
+          <Loader size={28} className="animate-spin" color="var(--accent)" />
           <div style={{ textAlign: 'center' }}>
-            <h3 style={{ color: 'white', fontSize: '1.05rem', fontWeight: 600 }}>Analyzing Pipeline Structure</h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginTop: '6px' }}>Running YOLOv8 inference model...</p>
+            <h3 style={{ fontSize: '0.9375rem', fontWeight: 600 }}>Analyzing...</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.8125rem', marginTop: '4px' }}>
+              Running pipe detection model
+            </p>
           </div>
         </div>
       ) : resultUrl ? (
-        /* Inference Results View */
+        /* Results View */
         <>
+          {/* Header with actions */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ fontSize: '1.1rem', color: 'white', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Award size={18} color="var(--accent-secondary)" />
-              Detection Output
+            <h2 style={{ fontSize: '0.9375rem', fontWeight: 600 }}>
+              Detection Results
             </h2>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button onClick={handleDownload} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: '0.8rem', gap: '4px' }}>
-                <Download size={14} />
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <button onClick={handleDownload} className="btn btn-secondary" style={{ padding: '5px 10px', fontSize: '0.75rem', gap: '4px' }} id="btn-download-result">
+                <Download size={13} />
                 Download
               </button>
-              <button onClick={onReset} className="btn btn-primary" style={{ padding: '6px 12px', fontSize: '0.8rem', gap: '4px' }}>
-                <RefreshCw size={14} />
+              <button onClick={onReset} className="btn btn-secondary" style={{ padding: '5px 10px', fontSize: '0.75rem', gap: '4px' }} id="btn-reset-result">
+                <RefreshCw size={13} />
                 Reset
               </button>
             </div>
           </div>
 
-          {/* Interactive Comparison Slider */}
-          <div style={{ width: '100%', marginTop: '4px' }}>
-            <ComparisonSlider 
-              originalUrl={originalUrl} 
-              resultUrl={responseFormat === 'base64' ? `data:image/jpeg;base64,${resultUrl}` : resultUrl} 
+          {/* Annotated image — large display */}
+          <div
+            style={{
+              position: 'relative',
+              borderRadius: 'var(--radius-md)',
+              overflow: 'hidden',
+              border: '1px solid var(--border)',
+              background: '#fafafa',
+              cursor: 'pointer',
+            }}
+            onClick={onOpenLightbox}
+            title="Click to view full size"
+            id="result-image-container"
+          >
+            <img
+              src={resultImageSrc}
+              alt="Detection result"
+              style={{
+                width: '100%',
+                height: 'auto',
+                display: 'block',
+                objectFit: 'contain',
+              }}
             />
+            {/* Full size hint */}
+            <div style={{
+              position: 'absolute',
+              bottom: '8px',
+              right: '8px',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-sm)',
+              padding: '4px 8px',
+              fontSize: '0.6875rem',
+              color: 'var(--text-secondary)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              boxShadow: 'var(--shadow-card)',
+            }}>
+              <Maximize size={11} />
+              View Full Size
+            </div>
           </div>
 
-          {/* Inference Stats Footer */}
+          {/* Stats row */}
           <div style={{
             display: 'grid',
-            gridTemplateColumns: '1.2fr 1fr',
-            gap: '12px',
-            background: 'rgba(255,255,255,0.02)',
-            border: '1px solid var(--border-color)',
-            borderRadius: 'var(--radius-md)',
-            padding: '14px 20px',
-            marginTop: '8px'
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: '8px',
           }}>
-            {/* Count Panel */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              <div style={{
-                background: 'linear-gradient(135deg, var(--accent-primary) 0%, #4f46e5 100%)',
-                width: '46px',
-                height: '46px',
-                borderRadius: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'white',
-                fontWeight: 800,
-                fontSize: '1.25rem',
-                boxShadow: '0 4px 10px rgba(99, 102, 241, 0.3)'
-              }}>
-                {animatedCount}
-              </div>
-              <div>
-                <h4 style={{ color: 'white', fontSize: '0.9rem', fontWeight: 600 }}>Total Pipes Counted</h4>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.75rem', marginTop: '2px' }}>Objects localized by AI</p>
-              </div>
+            <div className="stat-card">
+              <span className="stat-value">{animatedCount}</span>
+              <span className="stat-label">Pipes Detected</span>
             </div>
-
-            {/* Performance Panel */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderLeft: '1px solid var(--border-color)', paddingLeft: '16px' }}>
-              <Zap size={18} color="var(--accent-secondary)" />
-              <div>
-                <h4 style={{ color: 'white', fontSize: '0.85rem', fontWeight: 600 }}>Inference speed</h4>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.75rem', marginTop: '2px' }}>
-                  ~{processingTime || 280} ms
-                </p>
-              </div>
+            <div className="stat-card">
+              <span className="stat-value" style={{ fontSize: '1.25rem' }}>
+                {pipes && pipes.length > 0
+                  ? `${(Math.min(...pipes.map(p => p.confidence)) * 100).toFixed(0)}–${(Math.max(...pipes.map(p => p.confidence)) * 100).toFixed(0)}%`
+                  : '—'}
+              </span>
+              <span className="stat-label">Confidence Range</span>
+            </div>
+            <div className="stat-card">
+              <span className="stat-value" style={{ fontSize: '1.25rem' }}>{processingTime || '—'}ms</span>
+              <span className="stat-label">Processing Time</span>
             </div>
           </div>
+
+          {/* Pipe Details (collapsible) */}
+          {pipes && pipes.length > 0 && (
+            <div>
+              <div
+                className="collapsible-header"
+                onClick={() => setShowPipeDetails(!showPipeDetails)}
+              >
+                <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>
+                  Pipe Details ({pipes.length})
+                </span>
+                {showPipeDetails ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </div>
+              {showPipeDetails && (
+                <div style={{ maxHeight: '240px', overflowY: 'auto', marginTop: '4px' }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Confidence</th>
+                        <th>Rel. Size</th>
+                        <th>Position</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pipes.map((pipe) => (
+                        <tr key={pipe.id}>
+                          <td style={{ fontWeight: 600 }}>{pipe.id}</td>
+                          <td>
+                            <span className={`badge ${getConfidenceBadge(pipe.confidence)}`}>
+                              {(pipe.confidence * 100).toFixed(1)}%
+                            </span>
+                          </td>
+                          <td style={{ color: 'var(--text-secondary)' }}>
+                            {(pipe.relative_size * 10000).toFixed(2)}
+                          </td>
+                          <td style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                            ({pipe.center_x.toFixed(3)}, {pipe.center_y.toFixed(3)})
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Image Analysis (collapsible) */}
+          {imageAnalysis && Object.keys(imageAnalysis).length > 0 && (
+            <div>
+              <div
+                className="collapsible-header"
+                onClick={() => setShowAnalysis(!showAnalysis)}
+              >
+                <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>
+                  Image Analysis
+                </span>
+                {showAnalysis ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </div>
+              {showAnalysis && (
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, 1fr)',
+                  gap: '8px',
+                  marginTop: '8px',
+                }}>
+                  <div style={{ fontSize: '0.75rem' }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Resolution</span>
+                    <div style={{ fontWeight: 600, marginTop: '2px' }}>{imageAnalysis.resolution}</div>
+                  </div>
+                  <div style={{ fontSize: '0.75rem' }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Quality</span>
+                    <div style={{ marginTop: '2px' }}>
+                      <span className={`badge ${getQualityBadge(imageAnalysis.image_quality)}`}>
+                        {imageAnalysis.image_quality}
+                      </span>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '0.75rem' }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Brightness</span>
+                    <div style={{ fontWeight: 500, marginTop: '2px' }}>
+                      {imageAnalysis.brightness} <span style={{ color: 'var(--text-muted)' }}>({imageAnalysis.brightness_level})</span>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '0.75rem' }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Contrast</span>
+                    <div style={{ fontWeight: 500, marginTop: '2px' }}>
+                      {imageAnalysis.contrast} <span style={{ color: 'var(--text-muted)' }}>({imageAnalysis.contrast_level})</span>
+                    </div>
+                  </div>
+                  {imageAnalysis.arrangement && (
+                    <div style={{ fontSize: '0.75rem' }}>
+                      <span style={{ color: 'var(--text-muted)' }}>Arrangement</span>
+                      <div style={{ fontWeight: 500, marginTop: '2px', textTransform: 'capitalize' }}>
+                        {imageAnalysis.arrangement}
+                      </div>
+                    </div>
+                  )}
+                  {imageAnalysis.detection_density !== undefined && (
+                    <div style={{ fontSize: '0.75rem' }}>
+                      <span style={{ color: 'var(--text-muted)' }}>Density</span>
+                      <div style={{ fontWeight: 500, marginTop: '2px' }}>
+                        {imageAnalysis.detection_density} pipes/MP
+                      </div>
+                    </div>
+                  )}
+                  {imageAnalysis.coverage_percent !== undefined && (
+                    <div style={{ fontSize: '0.75rem' }}>
+                      <span style={{ color: 'var(--text-muted)' }}>Coverage</span>
+                      <div style={{ fontWeight: 500, marginTop: '2px' }}>
+                        {imageAnalysis.coverage_percent}%
+                      </div>
+                    </div>
+                  )}
+                  {imageAnalysis.size_variation !== undefined && (
+                    <div style={{ fontSize: '0.75rem' }}>
+                      <span style={{ color: 'var(--text-muted)' }}>Size Variation</span>
+                      <div style={{ fontWeight: 500, marginTop: '2px' }}>
+                        {(imageAnalysis.size_variation * 100).toFixed(1)}%
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </>
       ) : (
         /* Empty State */
@@ -179,16 +320,21 @@ const ResultCard = ({ originalUrl, resultUrl, count, loading, processingTime, re
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '16px',
-          padding: '80px 0',
-          color: 'var(--text-secondary)',
-          textAlign: 'center'
+          gap: '8px',
+          padding: '60px 0',
+          textAlign: 'center',
         }}>
-          <Award size={40} color="var(--text-muted)" />
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="8" width="32" height="24" rx="3" stroke="var(--text-muted)" strokeWidth="1.5" fill="none" />
+            <circle cx="14" cy="18" r="3" stroke="var(--text-muted)" strokeWidth="1.5" fill="none" />
+            <path d="M4 26 L14 20 L22 26 L30 18 L36 22" stroke="var(--text-muted)" strokeWidth="1.5" fill="none" />
+          </svg>
           <div>
-            <h3 style={{ color: 'var(--text-secondary)', fontSize: '1rem', fontWeight: 600 }}>Awaiting Upload</h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '4px', maxWidth: '240px' }}>
-              Upload a pipeline image on the left and trigger analysis.
+            <h3 style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+              No Results Yet
+            </h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginTop: '2px', maxWidth: '220px' }}>
+              Upload an image and run detection to see results here.
             </p>
           </div>
         </div>

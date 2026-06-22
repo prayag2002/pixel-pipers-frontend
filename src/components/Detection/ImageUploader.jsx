@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { UploadCloud, Image as ImageIcon, X, AlertCircle } from 'lucide-react';
+import { UploadCloud, Image as ImageIcon, X } from 'lucide-react';
 
 const ImageUploader = ({ selectedFile, previewUrl, onFileChange, onClear }) => {
   const [isDragActive, setIsDragActive] = useState(false);
@@ -51,16 +51,14 @@ const ImageUploader = ({ selectedFile, previewUrl, onFileChange, onClear }) => {
   return (
     <div style={{ width: '100%' }}>
       {previewUrl ? (
-        <div className="glass-panel" style={{
+        <div className="card" style={{
           position: 'relative',
-          borderRadius: 'var(--radius-lg)',
           overflow: 'hidden',
-          aspectRatio: '16/10',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'rgba(5, 7, 12, 0.4)',
-          border: '1px solid var(--border-color)'
+          background: '#fafafa',
+          minHeight: '280px',
         }}>
           {/* Image preview */}
           <img 
@@ -68,8 +66,9 @@ const ImageUploader = ({ selectedFile, previewUrl, onFileChange, onClear }) => {
             alt="Preview" 
             style={{
               maxWidth: '100%',
-              maxHeight: '100%',
-              objectFit: 'contain'
+              maxHeight: '400px',
+              objectFit: 'contain',
+              display: 'block',
             }}
           />
 
@@ -78,44 +77,45 @@ const ImageUploader = ({ selectedFile, previewUrl, onFileChange, onClear }) => {
             onClick={onClear}
             style={{
               position: 'absolute',
-              top: '16px',
-              right: '16px',
-              background: 'rgba(17, 24, 39, 0.8)',
-              border: '1px solid var(--border-color)',
-              color: 'white',
-              width: '36px',
-              height: '36px',
+              top: '10px',
+              right: '10px',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              color: 'var(--text-secondary)',
+              width: '30px',
+              height: '30px',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              backdropFilter: 'blur(4px)',
+              boxShadow: 'var(--shadow-card)',
               transition: 'all 0.15s ease'
             }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--error)'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'rgba(17, 24, 39, 0.8)'}
+            onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--error-light)'; e.currentTarget.style.color = 'var(--error)'; }}
+            onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-card)'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
+            id="btn-clear-upload"
           >
-            <X size={18} />
+            <X size={15} />
           </button>
 
-          {/* Suffix filename badge */}
+          {/* Filename badge */}
           <div style={{
             position: 'absolute',
-            bottom: '16px',
-            left: '16px',
-            background: 'rgba(17, 24, 39, 0.8)',
-            backdropFilter: 'blur(4px)',
-            border: '1px solid var(--border-color)',
-            padding: '6px 12px',
+            bottom: '10px',
+            left: '10px',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            padding: '4px 10px',
             borderRadius: 'var(--radius-sm)',
             fontSize: '0.75rem',
             color: 'var(--text-secondary)',
             display: 'flex',
             alignItems: 'center',
-            gap: '6px'
+            gap: '5px',
+            boxShadow: 'var(--shadow-card)',
           }}>
-            <ImageIcon size={14} color="var(--accent-secondary)" />
+            <ImageIcon size={12} color="var(--accent)" />
             <span style={{ maxWidth: '180px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {selectedFile?.name || 'Uploaded Image'}
             </span>
@@ -128,11 +128,10 @@ const ImageUploader = ({ selectedFile, previewUrl, onFileChange, onClear }) => {
           onDragLeave={handleDrag}
           onDrop={handleDrop}
           onClick={onButtonClick}
-          className="glass-panel"
+          className="card"
           style={{
-            border: isDragActive ? '2px dashed var(--accent-primary)' : '2px dashed rgba(255, 255, 255, 0.15)',
-            background: isDragActive ? 'rgba(99, 102, 241, 0.04)' : 'rgba(17, 24, 39, 0.4)',
-            borderRadius: 'var(--radius-lg)',
+            border: isDragActive ? '2px dashed var(--accent)' : '2px dashed var(--border-heavy)',
+            background: isDragActive ? 'var(--accent-light)' : 'var(--bg-card)',
             padding: '48px 24px',
             display: 'flex',
             flexDirection: 'column',
@@ -140,15 +139,17 @@ const ImageUploader = ({ selectedFile, previewUrl, onFileChange, onClear }) => {
             justifyContent: 'center',
             textAlign: 'center',
             cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            aspectRatio: '16/10'
+            transition: 'all 0.15s ease',
+            minHeight: '280px',
+            boxShadow: 'none',
           }}
           onMouseOver={(e) => {
-            if (!isDragActive) e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+            if (!isDragActive) e.currentTarget.style.borderColor = 'var(--accent)';
           }}
           onMouseOut={(e) => {
-            if (!isDragActive) e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+            if (!isDragActive) e.currentTarget.style.borderColor = 'var(--border-heavy)';
           }}
+          id="dropzone-upload"
         >
           <input 
             ref={fileInputRef}
@@ -156,31 +157,19 @@ const ImageUploader = ({ selectedFile, previewUrl, onFileChange, onClear }) => {
             onChange={handleChange}
             accept="image/*"
             style={{ display: 'none' }}
+            id="input-file-upload"
           />
 
-          <div style={{
-            background: isDragActive ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-            width: '64px',
-            height: '64px',
-            borderRadius: '16px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: '16px',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            color: isDragActive ? 'var(--accent-primary)' : 'var(--text-secondary)'
-          }}>
-            <UploadCloud size={30} />
-          </div>
+          <UploadCloud size={32} color={isDragActive ? 'var(--accent)' : 'var(--text-muted)'} style={{ marginBottom: '12px' }} />
 
-          <h3 style={{ fontSize: '1.1rem', color: 'white', fontWeight: 600 }}>
-            {isDragActive ? "Drop your image here" : "Upload Pipeline Image"}
+          <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+            {isDragActive ? "Drop your image here" : "Upload Pipe Image"}
           </h3>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '6px', maxWidth: '320px' }}>
-            Drag and drop your image file here, or click to browse local files.
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.8125rem', marginTop: '4px', maxWidth: '300px' }}>
+            Drag and drop or click to browse
           </p>
-          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginTop: '16px' }}>
-            Supports PNG, JPG, JPEG up to 10MB
+          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginTop: '12px' }}>
+            PNG, JPG, JPEG up to 10MB
           </span>
         </div>
       )}

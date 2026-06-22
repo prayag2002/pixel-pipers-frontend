@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Shield, KeyRound, User, X, AlertTriangle, Eye, EyeOff } from 'lucide-react';
+import { KeyRound, User, X, AlertTriangle, Eye, EyeOff } from 'lucide-react';
 
 const LoginModal = ({ isOpen, onClose }) => {
   const { login } = useAuth();
@@ -36,80 +36,67 @@ const LoginModal = ({ isOpen, onClose }) => {
       left: 0,
       width: '100%',
       height: '100%',
-      backgroundColor: 'rgba(5, 7, 12, 0.75)',
-      backdropFilter: 'blur(8px)',
+      backgroundColor: 'rgba(0, 0, 0, 0.4)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       zIndex: 1000,
-      animation: 'fadeIn 0.2s ease forwards'
+      animation: 'fadeIn 0.15s ease forwards'
     }}>
-      <div className="glass-panel" style={{
+      <div className="card" style={{
         width: '100%',
-        maxWidth: '400px',
-        padding: '32px',
-        borderRadius: 'var(--radius-lg)',
+        maxWidth: '380px',
+        padding: '28px',
         position: 'relative',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+        boxShadow: 'var(--shadow-modal)',
       }}>
         {/* Close button */}
         <button 
           onClick={onClose}
           style={{
             position: 'absolute',
-            top: '20px',
-            right: '20px',
+            top: '16px',
+            right: '16px',
             background: 'none',
             border: 'none',
-            color: 'var(--text-secondary)',
-            cursor: 'pointer'
+            color: 'var(--text-muted)',
+            cursor: 'pointer',
+            padding: '4px',
           }}
+          id="btn-close-login"
         >
-          <X size={20} />
+          <X size={18} />
         </button>
 
         {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <div style={{
-            background: 'rgba(99, 102, 241, 0.1)',
-            width: '56px',
-            height: '56px',
-            borderRadius: '16px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: '16px',
-            border: '1px solid rgba(99, 102, 241, 0.2)'
-          }}>
-            <Shield size={28} color="var(--accent-primary)" />
-          </div>
-          <h2 style={{ color: 'white', fontSize: '1.5rem', fontWeight: 800 }}>Admin Login</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '6px' }}>
-            Authorize to access object detection endpoints
+        <div style={{ marginBottom: '24px' }}>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>Sign In</h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.8125rem', marginTop: '4px' }}>
+            Authenticate to run pipe detection
           </p>
         </div>
 
         {/* Error Alert */}
         {error && (
           <div style={{
-            background: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.2)',
-            padding: '12px',
+            background: 'var(--error-light)',
+            border: '1px solid #fca5a5',
+            padding: '10px 12px',
             borderRadius: 'var(--radius-md)',
-            marginBottom: '20px',
+            marginBottom: '16px',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            color: '#fca5a5',
-            fontSize: '0.85rem'
+            color: 'var(--error)',
+            fontSize: '0.8125rem'
           }}>
-            <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+            <AlertTriangle size={15} style={{ flexShrink: 0 }} />
             <span>{error}</span>
           </div>
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div className="form-group" style={{ margin: 0 }}>
             <label className="form-label">Username</label>
             <div style={{ position: 'relative' }}>
@@ -118,13 +105,14 @@ const LoginModal = ({ isOpen, onClose }) => {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="form-input"
-                style={{ width: '100%', paddingLeft: '38px' }}
+                style={{ width: '100%', paddingLeft: '36px' }}
                 placeholder="Enter username"
                 required
+                id="input-username"
               />
-              <User size={16} color="var(--text-muted)" style={{
+              <User size={15} color="var(--text-muted)" style={{
                 position: 'absolute',
-                left: '12px',
+                left: '11px',
                 top: '50%',
                 transform: 'translateY(-50%)'
               }} />
@@ -139,13 +127,14 @@ const LoginModal = ({ isOpen, onClose }) => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="form-input"
-                style={{ width: '100%', paddingLeft: '38px', paddingRight: '38px' }}
+                style={{ width: '100%', paddingLeft: '36px', paddingRight: '36px' }}
                 placeholder="Enter password"
                 required
+                id="input-password"
               />
-              <KeyRound size={16} color="var(--text-muted)" style={{
+              <KeyRound size={15} color="var(--text-muted)" style={{
                 position: 'absolute',
-                left: '12px',
+                left: '11px',
                 top: '50%',
                 transform: 'translateY(-50%)'
               }} />
@@ -154,25 +143,27 @@ const LoginModal = ({ isOpen, onClose }) => {
                 onClick={() => setShowPassword(!showPassword)}
                 style={{
                   position: 'absolute',
-                  right: '12px',
+                  right: '10px',
                   top: '50%',
                   transform: 'translateY(-50%)',
                   background: 'none',
                   border: 'none',
-                  color: 'var(--text-secondary)',
-                  cursor: 'pointer'
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer',
+                  padding: '2px',
                 }}
               >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>
             </div>
           </div>
 
           <button 
             type="submit" 
-            className="btn btn-primary" 
-            style={{ width: '100%', marginTop: '8px' }}
+            className={`btn btn-primary ${loading ? 'btn-disabled' : ''}`}
+            style={{ width: '100%', marginTop: '4px', padding: '10px' }}
             disabled={loading}
+            id="btn-submit-login"
           >
             {loading ? 'Authenticating...' : 'Sign In'}
           </button>

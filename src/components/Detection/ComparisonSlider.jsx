@@ -1,8 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Eye } from 'lucide-react';
 
 const ComparisonSlider = ({ originalUrl, resultUrl }) => {
-  const [sliderPosition, setSliderPosition] = useState(50); // percentage 0-100
+  const [sliderPosition, setSliderPosition] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef(null);
 
@@ -50,34 +49,29 @@ const ComparisonSlider = ({ originalUrl, resultUrl }) => {
       style={{
         position: 'relative',
         width: '100%',
-        aspectRatio: '16/10',
         borderRadius: 'var(--radius-lg)',
         overflow: 'hidden',
         userSelect: 'none',
         cursor: 'ew-resize',
-        border: '1px solid var(--border-color)',
-        boxShadow: 'var(--shadow-xl)',
-        background: 'rgba(5, 7, 12, 0.4)'
+        border: '1px solid var(--border)',
+        background: '#fafafa',
       }}
       onMouseDown={() => setIsDragging(true)}
       onTouchStart={() => setIsDragging(true)}
     >
-      {/* Background (Original Image) */}
+      {/* Background (Result / Annotated Image) */}
       <img 
-        src={originalUrl} 
-        alt="Original" 
+        src={resultUrl} 
+        alt="Annotated" 
         style={{
           width: '100%',
-          height: '100%',
-          objectFit: 'contain',
+          height: 'auto',
+          display: 'block',
           pointerEvents: 'none',
-          position: 'absolute',
-          top: 0,
-          left: 0
         }}
       />
 
-      {/* Foreground (Result Image / Annotated) */}
+      {/* Foreground (Original Image) - clipped */}
       <div 
         style={{
           width: '100%',
@@ -87,17 +81,17 @@ const ComparisonSlider = ({ originalUrl, resultUrl }) => {
           left: 0,
           clipPath: `polygon(0 0, ${sliderPosition}% 0, ${sliderPosition}% 100%, 0 100%)`,
           pointerEvents: 'none',
-          zIndex: 2
+          zIndex: 2,
         }}
       >
         <img 
-          src={resultUrl} 
-          alt="Annotated" 
+          src={originalUrl} 
+          alt="Original" 
           style={{
             width: '100%',
             height: '100%',
             objectFit: 'contain',
-            pointerEvents: 'none'
+            pointerEvents: 'none',
           }}
         />
       </div>
@@ -110,70 +104,65 @@ const ComparisonSlider = ({ originalUrl, resultUrl }) => {
           bottom: 0,
           left: `${sliderPosition}%`,
           width: '2px',
-          background: 'white',
-          boxShadow: '0 0 10px rgba(0, 0, 0, 0.5)',
+          background: 'var(--accent)',
           cursor: 'ew-resize',
           zIndex: 3,
-          transform: 'translateX(-50%)'
+          transform: 'translateX(-50%)',
         }}
       >
-        {/* Handle Button */}
         <div style={{
           position: 'absolute',
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: '40px',
-          height: '40px',
-          backgroundColor: 'var(--bg-secondary)',
-          border: '2px solid white',
+          width: '32px',
+          height: '32px',
+          backgroundColor: 'var(--bg-card)',
+          border: '2px solid var(--accent)',
           borderRadius: '50%',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: 'var(--shadow-lg)',
-          color: 'white',
-          fontSize: '0.8rem'
+          boxShadow: 'var(--shadow-raised)',
+          color: 'var(--accent)',
+          fontSize: '0.75rem',
+          fontWeight: 700,
         }}>
-          <Eye size={16} color="var(--accent-secondary)" />
+          ⇔
         </div>
       </div>
 
-      {/* Before / After Labels */}
+      {/* Labels */}
       <div style={{
         position: 'absolute',
-        top: '16px',
-        left: '16px',
-        background: 'rgba(17, 24, 39, 0.8)',
-        backdropFilter: 'blur(4px)',
-        border: '1px solid var(--border-color)',
-        padding: '4px 10px',
+        top: '10px',
+        left: '10px',
+        background: 'var(--bg-card)',
+        border: '1px solid var(--border)',
+        padding: '3px 8px',
         borderRadius: 'var(--radius-sm)',
-        fontSize: '0.65rem',
-        color: 'white',
-        letterSpacing: '0.05em',
-        textTransform: 'uppercase',
+        fontSize: '0.6875rem',
+        color: 'var(--text-secondary)',
+        fontWeight: 500,
         zIndex: 5,
-        pointerEvents: 'none'
+        pointerEvents: 'none',
+        boxShadow: 'var(--shadow-card)',
       }}>
         Original
       </div>
 
       <div style={{
         position: 'absolute',
-        top: '16px',
-        right: '16px',
-        background: 'rgba(99, 102, 241, 0.8)',
-        backdropFilter: 'blur(4px)',
-        border: '1px solid rgba(99, 102, 241, 0.2)',
-        padding: '4px 10px',
+        top: '10px',
+        right: '10px',
+        background: 'var(--accent)',
+        padding: '3px 8px',
         borderRadius: 'var(--radius-sm)',
-        fontSize: '0.65rem',
-        color: 'white',
-        letterSpacing: '0.05em',
-        textTransform: 'uppercase',
+        fontSize: '0.6875rem',
+        color: 'var(--text-inverse)',
+        fontWeight: 500,
         zIndex: 5,
-        pointerEvents: 'none'
+        pointerEvents: 'none',
       }}>
         Annotated
       </div>

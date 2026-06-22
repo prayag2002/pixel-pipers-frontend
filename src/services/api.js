@@ -66,4 +66,13 @@ export const detectionService = {
   },
 };
 
+export const correctionService = {
+  submitCorrections: async (data) => {
+    const response = await api.post('/api/v1/corrections', data, {
+      headers: { 'Content-Type': 'application/json' },
+    });
+    return response.data;
+  },
+};
+
 export default api;
